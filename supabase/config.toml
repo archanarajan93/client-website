@@ -1,0 +1,5 @@
+project_id = "olie-films"
+
+# play-url is public (visitors are not signed in), so it must not require a user token.
+[functions.play-url]
+verify_jwt = false

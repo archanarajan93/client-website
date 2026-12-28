@@ -1,0 +1,675 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Olie Films – Architecture (React + Supabase)</title>
+<style>
+  :root{
+    --bg:#16180a; --panel:#1f2210; --panel2:#262a13; --line:rgba(214,201,43,.28);
+    --gold:#d6c92b; --text:#f4f0df; --muted:#b4b299; --green:#7fcf8a; --blue:#79b8ff; --red:#e0705c; --violet:#c3a6ff;
+    --r:14px; --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; --mono:ui-monospace,Consolas,Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:70px}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 var(--sans)}
+  a{color:var(--gold)}
+  code{font-family:var(--mono);font-size:.88em;background:rgba(0,0,0,.35);padding:1px 6px;border-radius:5px}
+  h1,h2,h3{line-height:1.2;margin:0}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+
+  /* top bar */
+  .bar{position:sticky;top:0;z-index:20;background:rgba(22,24,10,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .bar .wrap{display:flex;align-items:center;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px}
+  .bar b{color:var(--gold);margin-right:10px;white-space:nowrap}
+  .bar a{color:var(--muted);text-decoration:none;font-size:14px;padding:5px 12px;border-radius:99px;white-space:nowrap}
+  .bar a:hover,.bar a.on{background:var(--panel2);color:var(--text)}
+
+  header.hero{padding:56px 0 30px}
+  .eyebrow{color:var(--gold);font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+  header.hero h1{font-size:clamp(30px,5vw,46px);margin:10px 0 12px}
+  header.hero p{color:var(--muted);max-width:680px;margin:0}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .chip{border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:13px;color:var(--muted)}
+  .chip b{color:var(--text)}
+
+  section{padding:46px 0;border-top:1px solid var(--line)}
+  section h2{font-size:26px;margin-bottom:8px}
+  .lead{color:var(--muted);max-width:720px;margin:0 0 26px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+  .grid{display:grid;gap:16px}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .g3{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+  .tag{display:inline-block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:2px 9px;border-radius:99px;border:1px solid currentColor}
+  .t-green{color:var(--green)} .t-blue{color:var(--blue)} .t-gold{color:var(--gold)} .t-red{color:var(--red)} .t-violet{color:var(--violet)}
+
+  /* big picture diagram */
+  .diagram{display:grid;grid-template-columns:1fr 70px 1.1fr 70px 1.3fr;gap:0;align-items:stretch}
+  .node{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:16px}
+  .node h3{font-size:15px;margin-bottom:8px}
+  .node ul{margin:0;padding-left:18px;color:var(--muted);font-size:14px}
+  .node.hl{border-color:var(--gold);box-shadow:0 0 0 3px rgba(214,201,43,.12)}
+  .arrow{display:grid;place-items:center;color:var(--gold);font-size:12px;text-align:center;position:relative}
+  .arrow::before{content:"";position:absolute;left:6px;right:6px;top:50%;border-top:2px dashed var(--gold);opacity:.6}
+  .arrow span{position:relative;background:var(--bg);padding:2px 4px;line-height:1.2}
+  .stack{display:grid;gap:12px}
+  .mini{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel2);font-size:14px}
+  .mini b{display:block;font-size:13px}
+  .mini small{color:var(--muted)}
+  @media(max-width:820px){.diagram{grid-template-columns:1fr}.arrow{height:50px}.arrow::before{left:50%;right:auto;top:0;bottom:0;border-top:0;border-left:2px dashed var(--gold)}}
+
+  /* tabs */
+  .tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+  .tabs button{font:inherit;font-size:14px;color:var(--muted);background:none;border:1px solid var(--line);border-radius:99px;padding:7px 16px;cursor:pointer}
+  .tabs button[aria-selected=true]{background:var(--gold);border-color:var(--gold);color:#1a1c08;font-weight:600}
+  .pane{display:none}.pane.on{display:block}
+
+  /* flow steps */
+  .flowtools{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+  .btn{font:inherit;font-size:14px;font-weight:600;background:var(--gold);color:#1a1c08;border:0;border-radius:8px;padding:8px 16px;cursor:pointer}
+  .btn.ghost{background:none;color:var(--text);border:1px solid var(--line)}
+  .steps{list-style:none;margin:0;padding:0;display:grid;gap:8px;counter-reset:s}
+  .steps li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);opacity:.55;transition:.25s}
+  .steps li::before{content:counter(s);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--panel2);color:var(--gold);font-weight:700;font-size:13px}
+  .steps li.on{opacity:1;border-color:var(--gold);background:var(--panel2)}
+  .steps li.on::before{background:var(--gold);color:#1a1c08}
+  .route{font-size:12px;color:var(--muted);margin-bottom:2px}
+  .route i{font-style:normal;color:var(--blue)}
+  .steps p{margin:0;font-size:14.5px}
+
+  /* tables */
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--gold);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+  td:first-child{font-family:var(--mono);font-size:13px;white-space:nowrap}
+  .tablecard h3{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;font-size:17px}
+  .tablecard h3 span{font-size:12px;font-weight:400;color:var(--muted)}
+  .scroll{overflow-x:auto}
+
+  /* access matrix */
+  .ok{color:var(--green);font-weight:600}.no{color:var(--red);font-weight:600}.mid{color:var(--gold);font-weight:600}
+  .matrix td:first-child{font-family:inherit;white-space:normal}
+  .matrix td,.matrix th{text-align:center}.matrix td:first-child,.matrix th:first-child{text-align:left}
+
+  /* module tree */
+  .tree{display:grid;gap:10px}
+  details{background:var(--panel);border:1px solid var(--line);border-radius:12px}
+  details[open]{background:var(--panel2);border-color:var(--gold)}
+  summary{cursor:pointer;list-style:none;padding:12px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:"▸";color:var(--gold);transition:.2s}
+  details[open] summary::before{transform:rotate(90deg)}
+  summary .path{font-family:var(--mono);font-size:14px}
+  summary .what{color:var(--muted);font-size:14px;flex:1;min-width:180px}
+  .body{padding:2px 18px 16px 40px;font-size:14.5px}
+  .body h4{margin:12px 0 4px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+  .body ul{margin:0;padding-left:18px;color:var(--muted)}
+  .body li b{color:var(--text);font-weight:600}
+  .group{color:var(--gold);font-size:12px;letter-spacing:.1em;text-transform:uppercase;margin:14px 0 2px}
+
+  /* component hierarchy */
+  .hier{font-family:var(--mono);font-size:13.5px;line-height:1.75;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;overflow-x:auto;white-space:pre;color:var(--muted)}
+  .hier b{color:var(--gold);font-weight:600}.hier em{color:var(--green);font-style:normal}
+
+  /* checklist */
+  .check{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  .check label{display:grid;grid-template-columns:24px 1fr;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);cursor:pointer}
+  .check input{width:18px;height:18px;margin-top:4px;accent-color:var(--gold)}
+  .check input:checked ~ div{opacity:.5;text-decoration:line-through}
+  .check small{display:block;color:var(--muted);text-decoration:none}
+  .progress{height:8px;background:var(--panel2);border-radius:9px;overflow:hidden;margin:6px 0 16px}
+  .progress div{height:100%;width:0;background:var(--gold);transition:width .3s}
+
+  pre.sql{margin:12px 0 0;background:#0e1006;border:1px solid var(--line);border-radius:10px;padding:14px;overflow:auto;font:13px/1.55 var(--mono);color:#e6e2c8}
+  .callout{border-left:4px solid var(--gold);background:var(--panel);border-radius:0 12px 12px 0;padding:12px 16px;color:var(--muted);font-size:14.5px;margin-top:16px}
+  .callout.warn{border-color:var(--red)}
+  .callout b{color:var(--text)}
+  footer{padding:30px 0 60px;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+
+<div class="bar"><div class="wrap">
+  <b>Olie Films</b>
+  <a href="#overview">Overview</a>
+  <a href="#flows">Flows</a>
+  <a href="#supabase">Supabase setup</a>
+  <a href="#react">React modules</a>
+  <a href="#protection">Video protection</a>
+  <a href="#limits">Free limits</a>
+  <a href="#checklist">Setup checklist</a>
+</div></div>
+
+<header class="hero"><div class="wrap">
+  <div class="eyebrow">Architecture · Olie Films website</div>
+  <h1>One React app. One Supabase project. No server to run.</h1>
+  <p>The website and the owner dashboard are a single static React app. Supabase provides the database, file storage (images and videos), the owner login and one small Edge Function. Films stream to the visitor in small pieces as they watch, from a private bucket through short-lived links, with no download button. Everything runs on free plans. Visitors can only read; only the signed-in owner can change anything.</p>
+  <div class="chips">
+    <span class="chip"><b>Frontend</b> React + Vite</span>
+    <span class="chip"><b>Database</b> Supabase Postgres</span>
+      <span class="chip"><b>Images</b> Supabase Storage</span>
+      <span class="chip"><b>Videos</b> Supabase Storage (private, streamed)</span>
+    <span class="chip"><b>Login</b> Supabase Auth</span>
+    <span class="chip"><b>Hosting</b> Static host (free)</span>
+  </div>
+</div></header>
+
+<!-- ================= OVERVIEW ================= -->
+<section id="overview"><div class="wrap">
+  <h2>The big picture</h2>
+  <p class="lead">Three parts talk to each other. There is no Node.js backend: the browser talks straight to Supabase, and the database rules (RLS) are what keep it safe.</p>
+
+  <div class="diagram">
+    <div class="node">
+      <span class="tag t-blue">People</span>
+      <h3 style="margin-top:10px">Who uses it</h3>
+      <div class="stack">
+        <div class="mini"><b>Visitor</b><small>Views films, people, contact. No login. Read only.</small></div>
+        <div class="mini"><b>Owner (client)</b><small>Signs in at <code>/admin</code>. Adds films, uploads videos and photos, edits text.</small></div>
+      </div>
+    </div>
+
+    <div class="arrow"><span>HTTPS</span></div>
+
+    <div class="node hl">
+      <span class="tag t-gold">Static hosting</span>
+      <h3 style="margin-top:10px">React app (browser)</h3>
+      <div class="stack">
+        <div class="mini"><b>/ &nbsp;Public site</b><small>About · People · Films player · Contact</small></div>
+        <div class="mini"><b>/admin &nbsp;Dashboard</b><small>Films · People · Site text</small></div>
+        <div class="mini"><b>lib/ &nbsp;Supabase layer</b><small>client · auth · data · storage (uploads)</small></div>
+      </div>
+    </div>
+
+    <div class="arrow"><span>anon key<br>+ owner JWT</span></div>
+
+    <div class="node">
+      <span class="tag t-green">Supabase</span>
+      <h3 style="margin-top:10px">Backend as a service</h3>
+      <div class="stack">
+        <div class="mini"><b>Auth</b><small>Email + password for the owner. Sign-ups disabled.</small></div>
+        <div class="mini"><b>Postgres + RLS</b><small><code>films</code> · <code>people</code> · <code>site_settings</code> · <code>admins</code></small></div>
+        <div class="mini"><b>Storage (3 buckets)</b><small><code>film-videos</code> (private) · <code>film-thumbnails</code> · <code>people-images</code> (public)</small></div>
+        <div class="mini"><b>Edge Function</b><small><code>play-url</code>: hands out expiring video links</small></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="node hl" style="margin-top:16px">
+    <span class="tag t-violet">Video streaming</span>
+    <h3 style="margin-top:10px">How a film streams, and why it is hard to save</h3>
+    <ul>
+      <li><b style="color:var(--text)">It streams, it does not download first.</b> When a visitor presses play, the browser asks for the film in small ranges and plays as they arrive. Seeking jumps straight to that point. Ten people pressing play get ten independent streams, each starting within a second or two.</li>
+      <li>The <code>film-videos</code> bucket is <b style="color:var(--text)">private</b>: there is no permanent public link. Pressing play asks the <code>play-url</code> function for a <b style="color:var(--text)">link that expires</b> (about 1 hour), so a copied link stops working.</li>
+      <li>The player has no download button, no right-click menu and no picture-in-picture.</li>
+      <li>Each file is a single MP4 at one quality, with no automatic quality switching, so the owner compresses films before upload (see <a href="#protection">Video protection</a>).</li>
+    </ul>
+  </div>
+
+  <div class="grid g3" style="margin-top:22px">
+    <div class="card"><span class="tag t-green">Why it works</span><p style="margin:10px 0 0;color:var(--muted)">Supabase exposes the database and storage as secure APIs, so the React app needs no custom server code.</p></div>
+    <div class="card"><span class="tag t-gold">Where security lives</span><p style="margin:10px 0 0;color:var(--muted)">In Postgres Row Level Security and storage policies, not in the React code. Hiding the admin page is only cosmetic.</p></div>
+    <div class="card"><span class="tag t-violet">Cost</span><p style="margin:10px 0 0;color:var(--muted)">Everything stays on free plans: Supabase free, free static hosting. No monthly bill. See <a href="#limits">limits</a>.</p></div>
+  </div>
+</div></section>
+
+<!-- ================= FLOWS ================= -->
+<section id="flows"><div class="wrap">
+  <h2>How the data moves</h2>
+  <p class="lead">Pick a flow, then press <b>Play</b> to step through it.</p>
+
+  <div class="tabs" role="tablist" id="flowTabs">
+    <button role="tab" aria-selected="true" data-flow="visit">Visitor opens the site</button>
+    <button role="tab" aria-selected="false" data-flow="watch">Visitor watches a film</button>
+    <button role="tab" aria-selected="false" data-flow="login">Owner signs in</button>
+    <button role="tab" aria-selected="false" data-flow="upload">Owner adds a film</button>
+    <button role="tab" aria-selected="false" data-flow="delete">Owner deletes / replaces</button>
+  </div>
+
+  <div class="flowtools">
+    <button class="btn" id="play">▶ Play</button>
+    <button class="btn ghost" id="next">Next step</button>
+    <button class="btn ghost" id="reset">Reset</button>
+  </div>
+  <ol class="steps" id="steps"></ol>
+</div></section>
+
+<!-- ================= SUPABASE ================= -->
+<section id="supabase"><div class="wrap">
+  <h2>What to set up inside Supabase</h2>
+  <p class="lead">Everything below is created by one script, <code>supabase/schema.sql</code>, except the owner account, which is made in the dashboard.</p>
+
+  <div class="tabs" role="tablist" id="sbTabs">
+    <button role="tab" aria-selected="true" data-pane="sb-tables">1 · Tables</button>
+    <button role="tab" aria-selected="false" data-pane="sb-rls">2 · Security (RLS)</button>
+    <button role="tab" aria-selected="false" data-pane="sb-storage">3 · Storage buckets</button>
+    <button role="tab" aria-selected="false" data-pane="sb-auth">4 · Auth &amp; owner</button>
+  </div>
+
+  <!-- tables -->
+  <div class="pane on" id="sb-tables">
+    <div class="grid g2">
+      <div class="card tablecard scroll">
+        <h3>films <span>one row per film</span></h3>
+        <table>
+          <tr><th>Column</th><th>Type</th><th>Notes</th></tr>
+          <tr><td>id</td><td>uuid</td><td>primary key, auto</td></tr>
+          <tr><td>title</td><td>text</td><td>required</td></tr>
+          <tr><td>description</td><td>text</td><td>optional</td></tr>
+          <tr><td>video_path</td><td>text</td><td>file name in the private <code>film-videos</code> bucket</td></tr>
+          <tr><td>thumbnail_path</td><td>text</td><td>file name in <code>film-thumbnails</code></td></tr>
+          <tr><td>sort_order</td><td>int</td><td>display order (↑ ↓ in admin)</td></tr>
+          <tr><td>created_at</td><td>timestamptz</td><td>auto</td></tr>
+        </table>
+      </div>
+      <div class="card tablecard scroll">
+        <h3>people <span>team members</span></h3>
+        <table>
+          <tr><th>Column</th><th>Type</th><th>Notes</th></tr>
+          <tr><td>id</td><td>uuid</td><td>primary key, auto</td></tr>
+          <tr><td>name</td><td>text</td><td>required</td></tr>
+          <tr><td>role</td><td>text</td><td>e.g. Founder · Cinematographer</td></tr>
+          <tr><td>image_path</td><td>text</td><td>file name in <code>people-images</code></td></tr>
+          <tr><td>sort_order</td><td>int</td><td>display order</td></tr>
+          <tr><td>created_at</td><td>timestamptz</td><td>auto</td></tr>
+        </table>
+      </div>
+      <div class="card tablecard scroll">
+        <h3>site_settings <span>exactly one row (id = 1)</span></h3>
+        <table>
+          <tr><th>Column</th><th>Used for</th></tr>
+          <tr><td>tagline</td><td>Hero text "Stories that stay."</td></tr>
+          <tr><td>about_title, about_text, motto</td><td>About section</td></tr>
+          <tr><td>email, phone</td><td>Contact links (mailto / tel)</td></tr>
+          <tr><td>instagram, twitter, website</td><td>Social line</td></tr>
+          <tr><td>gst_no, address</td><td>Contact fine print</td></tr>
+          <tr><td>locations</td><td>"Cochin · Bengaluru"</td></tr>
+        </table>
+        <p style="color:var(--muted);font-size:13px;margin:10px 0 0">A <code>check (id = 1)</code> keeps it a single row.</p>
+      </div>
+      <div class="card tablecard scroll">
+        <h3>admins <span>who counts as the owner</span></h3>
+        <table>
+          <tr><th>Column</th><th>Type</th><th>Notes</th></tr>
+          <tr><td>user_id</td><td>uuid</td><td>primary key → <code>auth.users.id</code></td></tr>
+        </table>
+        <p style="color:var(--muted);font-size:13px;margin:10px 0 0">The owner's login is not enough on its own. Their id must also be listed here. That is what gives write access.</p>
+      </div>
+    </div>
+    <div class="callout"><b>Why store only paths?</b> Tables keep the file name, not a full URL. The app builds the public URL from the bucket and the name, so moving projects or domains never breaks data.</div>
+  </div>
+
+  <!-- rls -->
+  <div class="pane" id="sb-rls">
+    <p class="lead" style="margin-bottom:14px">Row Level Security is switched on for every table. The anon key in the browser is public by design, so these rules are the real protection.</p>
+    <div class="card scroll">
+      <table class="matrix">
+        <tr><th>Resource</th><th>Visitor (not signed in)</th><th>Signed in, not owner</th><th>Owner</th></tr>
+        <tr><td>films · people · site_settings</td><td><span class="ok">read</span></td><td><span class="ok">read</span></td><td><span class="ok">read + add / edit / delete</span></td></tr>
+        <tr><td>admins</td><td><span class="no">none</span></td><td><span class="mid">only own row</span></td><td><span class="mid">only own row</span></td></tr>
+        <tr><td>Image files (thumbnails, photos): view</td><td><span class="ok">yes (public buckets)</span></td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td></tr>
+        <tr><td>Image files: upload / replace / delete</td><td><span class="no">no</span></td><td><span class="no">no</span></td><td><span class="ok">yes</span></td></tr>
+        <tr><td>Watch a film</td><td><span class="mid">yes, via expiring link</span></td><td><span class="mid">yes, via expiring link</span></td><td><span class="mid">yes, via expiring link</span></td></tr>
+        <tr><td>Open the video bucket directly or list its files</td><td><span class="no">no</span></td><td><span class="no">no</span></td><td><span class="mid">only through the dashboard</span></td></tr>
+        <tr><td>Upload / replace / delete a film video</td><td><span class="no">no</span></td><td><span class="no">no</span></td><td><span class="ok">yes</span></td></tr>
+      </table>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3 style="font-size:16px">The one helper everything relies on</h3>
+      <p style="color:var(--muted);margin:6px 0 0;font-size:14.5px">A function <code>is_admin()</code> returns true only if the current signed-in user is in the <code>admins</code> table. Every write policy and every storage policy calls it.</p>
+<pre class="sql">create function public.is_admin() returns boolean
+language sql stable security definer set search_path = public
+as $$ select exists (select 1 from public.admins where user_id = auth.uid()) $$;
+
+-- same pattern on films, people, site_settings
+create policy "films public read" on public.films for select using (true);
+create policy "films owner write" on public.films for all
+  using (public.is_admin()) with check (public.is_admin());
+
+-- and on storage
+create policy "media owner insert" on storage.objects for insert to authenticated
+  with check (bucket_id in ('film-videos','film-thumbnails','people-images') and public.is_admin());
+-- no select policy on film-videos: that is what keeps it private</pre>
+    </div>
+  </div>
+
+  <!-- storage -->
+  <div class="pane" id="sb-storage">
+    <div class="grid g3">
+      <div class="card">
+        <span class="tag t-red">Private bucket</span>
+        <h3 style="margin:10px 0 6px"><code>film-videos</code></h3>
+        <table><tr><td>Public</td><td><b>no</b></td></tr><tr><td>Max file</td><td>50 MB (free plan)</td></tr><tr><td>Types</td><td>mp4, webm</td></tr><tr><td>Read access</td><td>only through <code>play-url</code> links</td></tr></table>
+      </div>
+      <div class="card">
+        <span class="tag t-blue">Bucket</span>
+        <h3 style="margin:10px 0 6px"><code>film-thumbnails</code></h3>
+        <table><tr><td>Public</td><td>yes</td></tr><tr><td>Max file</td><td>5 MB</td></tr><tr><td>Types</td><td>jpeg, png, webp</td></tr></table>
+      </div>
+      <div class="card">
+        <span class="tag t-blue">Bucket</span>
+        <h3 style="margin:10px 0 6px"><code>people-images</code></h3>
+        <table><tr><td>Public</td><td>yes</td></tr><tr><td>Max file</td><td>5 MB</td></tr><tr><td>Types</td><td>jpeg, png, webp</td></tr></table>
+      </div>
+    </div>
+    <div class="callout"><b>Public only where it is safe.</b> Thumbnails and team photos are meant to be seen by everyone, so those two buckets are public (viewable by link, writable only by the owner). The video bucket has <b>no read policy at all</b>, so nobody can list it or open a file directly. Only the <code>play-url</code> function can make a temporary link.</div>
+    <div class="callout"><b>File names.</b> Every upload gets a random name (<code>uuid.webp</code>, <code>uuid.mp4</code>), so files never overwrite each other.</div>
+    <div class="callout warn"><b>Free plan limit:</b> Supabase caps any single file at <b>50 MB</b>. After upgrading, raise the <code>film-videos</code> limit in the SQL and <code>VITE_MAX_VIDEO_MB</code> in <code>.env</code>.</div>
+  </div>
+
+  <!-- auth -->
+  <div class="pane" id="sb-auth">
+    <div class="grid g2">
+      <div class="card">
+        <h3 style="font-size:17px">Auth settings</h3>
+        <ul style="color:var(--muted);margin:10px 0 0;padding-left:18px">
+          <li>Provider: <b style="color:var(--text)">Email + password</b></li>
+          <li><b style="color:var(--text)">Turn OFF "Allow new users to sign up"</b> so nobody else can create an account.</li>
+          <li>Create one user manually in <i>Authentication → Users</i>. Tick "Auto confirm user".</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 style="font-size:17px">Make that user the owner</h3>
+        <p style="color:var(--muted);margin:8px 0 0;font-size:14.5px">Run once in the SQL Editor after creating the user:</p>
+<pre class="sql">insert into public.admins (user_id)
+select id from auth.users
+where email = 'owner@example.com';</pre>
+      </div>
+      <div class="card">
+        <h3 style="font-size:17px">Keys the app uses</h3>
+        <table>
+          <tr><td>VITE_SUPABASE_URL</td><td>Project URL</td></tr>
+          <tr><td>VITE_SUPABASE_ANON_KEY</td><td>Public key, safe in the browser</td></tr>
+          <tr><td>VITE_MAX_VIDEO_MB</td><td>Optional, default 50</td></tr>
+        </table>
+        <p style="color:var(--red);font-size:13.5px;margin:10px 0 0"><b>Never</b> put the <code>service_role</code> key in this app. It bypasses all the rules above.</p>
+      </div>
+      <div class="card">
+        <h3 style="font-size:17px">Edge Function: play-url</h3>
+        <p style="color:var(--muted);margin:8px 0 8px;font-size:14.5px">One small function, free on the Supabase plan. Supabase gives it the service key automatically, so there are no extra secrets to set.</p>
+        <ul style="color:var(--muted);margin:0;padding-left:18px;font-size:14.5px">
+          <li>Receives a film id from the page.</li>
+          <li>Checks the film exists and has a video.</li>
+          <li>Creates a signed link for that file, valid for about 1 hour, and returns it.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 style="font-size:17px">Session handling</h3>
+        <p style="color:var(--muted);margin:8px 0 0;font-size:14.5px">After sign-in Supabase returns a JWT that the JS client stores and refreshes. The same token authorises table writes and the video upload, so there is only one login to manage.</p>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ================= REACT ================= -->
+<section id="react"><div class="wrap">
+  <h2>React front-end modules</h2>
+  <p class="lead">Click any file to see what it does and what it depends on. The code is small on purpose: one shared admin component serves both Films and People.</p>
+
+  <h3 style="font-size:16px;margin-bottom:10px">Component hierarchy</h3>
+<div class="hier"><b>main.jsx</b>  → BrowserRouter
+ └─ <b>App.jsx</b>  → <em>AuthProvider</em>  (lib/auth.jsx)
+     ├─ route <b>/</b>       <b>Home.jsx</b>   uses <em>useSiteData()</em>
+     │    ├─ Hero · Section(About) · People · Contact
+     │    ├─ <b>FilmPlayer</b> → <em>getPlayUrl()</em>  (lib/playback.js) → Edge Function <em>play-url</em>
+     │    └─ image URLs from <em>publicUrl()</em>  (lib/storage.js)
+     └─ route <b>/admin</b>  <b>Admin.jsx</b>  uses <em>useAuth()</em>
+          ├─ Login                 (signed out)
+          ├─ "Not authorised"      (signed in, not in admins)
+          └─ tabs (owner)
+               ├─ Films   → <b>ManageList</b>  config = FILMS
+               ├─ People  → <b>ManageList</b>  config = PEOPLE
+               └─ Site text → <b>SettingsForm</b>
+                                 ManageList → Editor → FileField → uploadImage / <em>uploadVideo</em> (lib/storage.js)</div>
+
+  <div class="tree" style="margin-top:22px">
+    <div class="group">Entry &amp; routing</div>
+    <details><summary><span class="path">src/main.jsx</span><span class="what">Starts React, enables routing, loads styles</span></summary>
+      <div class="body"><h4>Does</h4><ul><li>Mounts the app in <code>#root</code> inside <code>BrowserRouter</code> and <code>StrictMode</code>.</li></ul></div></details>
+    <details><summary><span class="path">src/App.jsx</span><span class="what">Route table + auth provider</span></summary>
+      <div class="body"><h4>Routes</h4><ul><li><b>/</b> → Home</li><li><b>/admin</b> → Admin</li><li><b>*</b> → Home (unknown URLs)</li></ul>
+      <h4>Depends on</h4><ul><li><code>AuthProvider</code> wraps everything so any page can ask who is signed in.</li></ul></div></details>
+
+    <div class="group">Supabase layer (src/lib)</div>
+    <details><summary><span class="path">lib/supabase.js</span><span class="what">Creates the one Supabase client</span></summary>
+      <div class="body"><h4>Exports</h4><ul><li><b>supabase</b> – client, or <code>null</code> if env keys are missing</li><li><b>isConfigured</b> – lets the UI show a friendly "connect Supabase" notice instead of crashing</li><li><b>supabaseUrl / supabaseKey</b> – the project address and public key, used when calling the Edge Functions</li></ul>
+      <h4>Reads</h4><ul><li><code>VITE_SUPABASE_URL</code>, <code>VITE_SUPABASE_ANON_KEY</code></li></ul></div></details>
+    <details><summary><span class="path">lib/auth.jsx</span><span class="what">Who is signed in, and are they the owner?</span></summary>
+      <div class="body"><h4>Provides (via <code>useAuth()</code>)</h4><ul><li><b>session</b> · <b>isAdmin</b> · <b>loading</b> · <b>signIn(email, password)</b> · <b>signOut()</b></li></ul>
+      <h4>How</h4><ul><li>Listens to <code>onAuthStateChange</code> so login, logout and token refresh update the UI.</li><li>Checks <code>admins</code> for the current user id. A normal account that is not listed gets <code>isAdmin = false</code>.</li></ul></div></details>
+    <details><summary><span class="path">lib/data.js</span><span class="what">Loads everything the public page needs</span></summary>
+      <div class="body"><h4>Exports</h4><ul><li><b>useSiteData()</b> – runs 3 queries in parallel (<code>site_settings</code>, <code>people</code>, <code>films</code>), sorted by <code>sort_order</code>.</li></ul>
+      <h4>Returns</h4><ul><li><code>{ loading, error, settings, people, films }</code></li></ul></div></details>
+    <details><summary><span class="path">lib/storage.js</span><span class="what">All file upload / URL / validation logic</span></summary>
+      <div class="body"><h4>Exports</h4><ul>
+        <li><b>BUCKETS</b> – the three bucket names</li>
+        <li><b>publicUrl(bucket, path)</b> – builds the CDN link for images (thumbnails, photos)</li>
+        <li><b>validateVideo / validateImage</b> – type and size checks with friendly messages</li>
+        <li><b>uploadImage(bucket, file, maxDim)</b> – resizes in the browser, converts to WebP, uploads</li>
+        <li><b>uploadVideo(file, onProgress)</b> – resumable upload to the private bucket with a progress bar, retries on bad networks</li>
+        <li><b>removeFile(bucket, path)</b> – deletes an old or orphaned file</li></ul></div></details>
+    <details><summary><span class="path">lib/playback.js</span><span class="what">Gets an expiring video link (new)</span></summary>
+      <div class="body"><h4>Exports</h4><ul>
+        <li><b>getPlayUrl(filmId)</b> – calls the <code>play-url</code> Edge Function and returns a signed link valid for about 1 hour</li></ul>
+      <h4>Rule</h4><ul><li>Called only when the visitor presses play, never on page load.</li></ul></div></details>
+
+    <div class="group">Public site</div>
+    <details><summary><span class="path">pages/Home.jsx</span><span class="what">The single scrolling page from the client's screenshot</span></summary>
+      <div class="body"><h4>Inner components</h4><ul>
+        <li><b>Hero</b> – logo, tagline, "Cochin · Bengaluru"</li>
+        <li><b>People</b> – round photo + name + role</li>
+        <li><b>Films</b> – poster on the left with ↑ ↓ to switch film, the protected player on the right</li>
+        <li><b>FilmPlayer</b> – shows the poster with a play button. On play it gets an expiring link from <code>getPlayUrl()</code> and only then loads a <code>&lt;video&gt;</code> that streams (no download button, no right-click menu, no picture-in-picture, and the link is never in the page source)</li>
+        <li><b>Contact</b> – headline, mailto / tel links, socials, GST, address</li></ul>
+      <h4>Notes</h4><ul><li>Top nav uses anchor links with smooth scrolling.</li><li>Empty states ("Films coming soon") appear until the owner adds content.</li></ul></div></details>
+
+    <div class="group">Owner dashboard</div>
+    <details><summary><span class="path">pages/Admin.jsx</span><span class="what">Gatekeeper + tabs</span></summary>
+      <div class="body"><h4>States</h4><ul><li>Not configured → notice · loading → spinner text · signed out → <b>Login</b> · not owner → "not authorised" · owner → tabs</li></ul>
+      <h4>Config objects</h4><ul><li><b>FILMS</b> = fields (title, description) + files (thumbnail, video)</li><li><b>PEOPLE</b> = fields (name, role) + files (photo)</li><li>The same <code>ManageList</code> renders both from these configs.</li></ul></div></details>
+    <details><summary><span class="path">components/ManageList.jsx</span><span class="what">Generic list + add / edit / delete / reorder</span></summary>
+      <div class="body"><h4>Parts</h4><ul>
+        <li><b>ManageList</b> – lists rows with thumbnail, ↑ ↓, Edit, Delete (with confirm)</li>
+        <li><b>Editor</b> – the form; uploads picked files first, then saves the row</li>
+        <li><b>FileField</b> – file picker with preview and instant validation</li></ul>
+      <h4>Safety behaviour</h4><ul><li>If saving the row fails, files uploaded a moment ago are deleted again (no orphans).</li><li>Replacing a file deletes the old one after the save succeeds.</li><li>Deleting a row also deletes its thumbnail and its video file.</li></ul></div></details>
+    <details><summary><span class="path">components/SettingsForm.jsx</span><span class="what">Edits the single <code>site_settings</code> row</span></summary>
+      <div class="body"><h4>Does</h4><ul><li>Loads row 1, shows a form for tagline, about, email, phone, socials, GST, address, locations, and saves with <code>upsert</code>.</li></ul></div></details>
+    <details><summary><span class="path">styles.css</span><span class="what">Dark olive + gold theme for site and admin</span></summary>
+      <div class="body"><ul><li>CSS variables for colours and fonts; responsive layout (single column under 640px).</li></ul></div></details>
+
+    <div class="group">Edge Function (supabase/functions)</div>
+    <details><summary><span class="path">functions/play-url</span><span class="what">Public: gives an expiring link to one film's video</span></summary>
+      <div class="body"><h4>Does</h4><ul><li>Receives a film id and looks up its <code>video_path</code> in <code>films</code>.</li><li>Creates a signed link for that file in the private bucket, valid for about 1 hour, and returns it.</li></ul>
+      <h4>Why a function</h4><ul><li>The bucket has no public read access, and the function only issues links for videos that belong to a film on the site. Visitors can never browse or list the bucket.</li></ul></div></details>
+
+    <div class="group">Project files</div>
+    <details><summary><span class="path">supabase/schema.sql</span><span class="what">Run once in the SQL Editor</span></summary>
+      <div class="body"><ul><li>Tables, <code>is_admin()</code>, RLS policies, the three buckets (video bucket private) with size and type limits, storage policies, and the starting site text.</li></ul></div></details>
+    <details><summary><span class="path">.env.example · public/_redirects · vite.config.js</span><span class="what">Config</span></summary>
+      <div class="body"><ul><li><b>.env.example</b> – the two public keys to copy into <code>.env</code></li><li><b>_redirects</b> – makes <code>/admin</code> work on Netlify / Cloudflare Pages</li><li><b>vite.config.js</b> – React plugin</li></ul></div></details>
+  </div>
+</div></section>
+
+<!-- ================= PROTECTION ================= -->
+<section id="protection"><div class="wrap">
+  <h2>Video protection: what it stops</h2>
+  <p class="lead">The film streams to the visitor's player in small pieces as they watch, and there is no download button or permanent link. Here is what that does and doesn't stop.</p>
+  <div class="card scroll">
+    <table class="matrix">
+      <tr><th>Way someone might get the video</th><th>Plain public file (before)</th><th>Private bucket + expiring links (this design)</th></tr>
+      <tr><td>Right-click → "Save video as", or the player's download button</td><td><span class="no">works</span></td><td><span class="ok">blocked in the player</span></td></tr>
+      <tr><td>Copy the video link and reuse or share it later</td><td><span class="no">permanent link works</span></td><td><span class="ok">link expires after about 1 hour</span></td></tr>
+      <tr><td>Browse or list the storage bucket</td><td><span class="no">possible</span></td><td><span class="ok">not possible</span></td></tr>
+      <tr><td>"Download this video" browser extensions and sites</td><td><span class="no">work easily</span></td><td><span class="mid">may still work while the link is valid</span></td></tr>
+      <tr><td>Technical user opening browser dev tools and saving the file during the hour</td><td><span class="no">works</span></td><td><span class="no">still possible</span></td></tr>
+      <tr><td>Screen recording</td><td><span class="no">works</span></td><td><span class="no">cannot be prevented by anyone</span></td></tr>
+    </table>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card">
+      <span class="tag t-green">How a film is prepared (free)</span>
+      <ul style="color:var(--muted);margin:10px 0 0;padding-left:18px">
+        <li>One MP4 (H.264 video, AAC audio) under <b style="color:var(--text)">50 MB</b>. That means roughly 480p–540p for a 10-minute film, or 720p for about 5 minutes.</li>
+        <li>Save it as <b style="color:var(--text)">"Web optimized"</b> (HandBrake tick box, or <code>ffmpeg -movflags +faststart</code>) so playback starts in a second or two.</li>
+        <li>Upload it in the dashboard. Nothing else to do.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <span class="tag t-red">Honest limit</span>
+      <p style="color:var(--muted);margin:10px 0 0;font-size:14.5px">With one file per film, a determined technical user can still capture it during the hour the link is valid. Netflix-level protection (video split into encrypted pieces, with DRM) needs a paid streaming service such as Cloudflare Stream, from about $5 a month. The design allows swapping that in later: only the <code>play-url</code> function and the player change.</p>
+    </div>
+  </div>
+  <div class="callout"><b>Smoothness:</b> there is no automatic quality switching, so a visitor on a very slow connection may buffer. Keeping each film at a modest bitrate (around 0.7 Mbps for 10 minutes in 50 MB) keeps it playable on most phones.</div>
+</div></section>
+
+<!-- ================= LIMITS ================= -->
+<section id="limits"><div class="wrap">
+  <h2>Free-plan limits</h2>
+  <p class="lead">The whole system runs at no monthly cost. These are the limits to be aware of (approximate; confirm on Supabase's pricing page).</p>
+  <div class="grid g2">
+    <div class="card scroll">
+      <h3 style="font-size:17px;margin-bottom:8px">Supabase free plan</h3>
+      <table>
+        <tr><th>Item</th><th>Limit</th></tr>
+        <tr><td>Single file</td><td>50 MB</td></tr>
+        <tr><td>Total file storage</td><td>1 GB (about 20 films at 50 MB)</td></tr>
+        <tr><td>Monthly bandwidth</td><td>about 5 GB</td></tr>
+        <tr><td>Database</td><td>500 MB</td></tr>
+        <tr><td>Inactivity</td><td>Paused after about 1 week unused</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h3 style="font-size:17px;margin-bottom:8px">What that means</h3>
+      <ul style="color:var(--muted);margin:0;padding-left:18px">
+        <li>10 people watching at once is fine: each stream is only about 0.7 Mbps.</li>
+        <li>Bandwidth is the real limit. A full view of a 50 MB film uses 50 MB, so about 100 full views a month. Partial views use less.</li>
+        <li>Nothing downloads until someone presses play, so visitors who don't play cost nothing.</li>
+        <li>For longer films or more traffic, a paid Supabase plan (about $25 a month) raises all the limits.</li>
+        <li>A small scheduled ping prevents the inactivity pause.</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<!-- ================= CHECKLIST ================= -->
+<section id="checklist"><div class="wrap">
+  <h2>Setup checklist</h2>
+  <p class="lead">Tick items as you go. Progress is saved in this browser.</p>
+  <div class="progress"><div id="bar"></div></div>
+  <ul class="check" id="check"></ul>
+</div></section>
+
+<footer><div class="wrap">Olie Films · Architecture overview (React + Supabase, free plans). Matches the code in this repository: private video bucket, the play-url Edge Function and the FilmPlayer. Limits are indicative.</div></footer>
+
+<script>
+/* ---------- tabs helper ---------- */
+function tabs(rootId, onSelect){
+  const root=document.getElementById(rootId);
+  root.addEventListener('click',e=>{
+    const b=e.target.closest('button'); if(!b) return;
+    root.querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x===b));
+    onSelect(b);
+  });
+}
+tabs('sbTabs',b=>{
+  document.querySelectorAll('#supabase .pane').forEach(p=>p.classList.toggle('on',p.id===b.dataset.pane));
+});
+
+/* ---------- flows ---------- */
+const FLOWS={
+ visit:[
+  ['Visitor → Browser','Opens the site URL. The static host sends back the React app (HTML, JS, CSS).'],
+  ['React → Supabase <i>REST</i>','<code>useSiteData()</code> sends 3 reads in parallel: <code>site_settings</code>, <code>people</code>, <code>films</code>, using only the public anon key.'],
+  ['Postgres (RLS)','The "public read" policies allow <code>select</code> for everyone. Nothing else is possible with this key.'],
+  ['React','Renders About, People, Films and Contact from the returned rows.'],
+  ['Browser → Supabase <i>Storage CDN</i>','Thumbnails and people photos load straight from the public image buckets via <code>publicUrl()</code>. No video is loaded yet.']
+ ],
+ watch:[
+  ['Visitor → Play button','Presses play on a film. Until now the page only knew the film\'s <code>video_path</code>, which is useless on its own because the bucket is private. Nothing of the video has been loaded.'],
+  ['React → Edge Function <i>play-url</i>','Sends the film id. No login is needed, but the function only answers for a film that exists in the <code>films</code> table and has a video.'],
+  ['Edge Function → Supabase Storage','Uses the service key (kept only inside the function) to create a <b>signed link</b> for that one file, valid for about 1 hour.'],
+  ['Edge Function → React','Returns just the link. The service key never reaches the browser.'],
+  ['React → <code>&lt;video&gt;</code>','Sets the link as the video source (with download button, right-click menu and picture-in-picture turned off) and starts playing.'],
+  ['Storage → Browser','The browser asks for the film in small byte ranges and plays as they arrive. It does <b>not</b> fetch the whole film first, and seeking jumps straight to that point. Ten viewers means ten independent streams.'],
+  ['Later / someone copies the link','After about an hour the link stops working. There is no permanent public link to the video anywhere.']
+ ],
+ login:[
+  ['Owner → /admin','Opens the dashboard URL. <code>Admin.jsx</code> sees no session and shows the <b>Login</b> form.'],
+  ['React → Supabase <i>Auth</i>','<code>signInWithPassword(email, password)</code>.'],
+  ['Supabase Auth','Checks the credentials and returns a signed-in session (JWT). The JS client stores and refreshes it.'],
+  ['React → Postgres','<code>AuthProvider</code> queries <code>admins</code> for this user id. The policy only lets a user see their own row.'],
+  ['React','Row found → <code>isAdmin = true</code> → the Films / People / Site text tabs appear. No row → "not authorised", nothing editable.']
+ ],
+ upload:[
+  ['Owner → Editor','Clicks <b>+ Add film</b>, enters a title and picks a thumbnail and a video. <code>FileField</code> checks the file type straight away.'],
+  ['React (browser)','The thumbnail is resized on a canvas and converted to WebP. No server involved.'],
+  ['React → Storage <i>film-thumbnails</i>','Uploads <code>uuid.webp</code> with the owner JWT. Storage policy calls <code>is_admin()</code> → allowed.'],
+  ['React → Storage <i>film-videos</i> (private)','Resumable upload in 6 MB chunks with a progress bar. It retries automatically if the connection drops. The storage policy lets only the owner write here.'],
+  ['React → Postgres','Inserts the film row with the title, <code>thumbnail_path</code>, <code>video_path</code> and the next <code>sort_order</code>. <code>films owner write</code> policy passes.'],
+  ['If anything failed','The files uploaded earlier in this save are removed again, so the buckets never collect orphans. The owner sees the error and can retry.'],
+  ['Visitor','The next page load shows the new film. No deploy or rebuild needed.']
+ ],
+ delete:[
+  ['Owner → Edit','Opens a film and picks a new thumbnail or video.'],
+  ['React → Storage','Uploads the new file(s) under a new random name.'],
+  ['React → Postgres','Updates the row to point at the new paths.'],
+  ['Clean-up','Only after the update succeeds are the old files deleted, so a failure never leaves a broken film.'],
+  ['Owner → Delete','Delete asks for confirmation, removes the row, then removes its thumbnail and video from storage.']
+ ]
+};
+let current='visit', idx=-1, timer=null;
+const stepsEl=document.getElementById('steps');
+function renderSteps(){
+  stepsEl.innerHTML=FLOWS[current].map(([r,t])=>`<li><div><div class="route">${r}</div><p>${t}</p></div></li>`).join('');
+  idx=-1; stop();
+}
+function show(i){ [...stepsEl.children].forEach((li,n)=>li.classList.toggle('on',n<=i)); idx=i; }
+function next(){ if(idx<FLOWS[current].length-1){show(idx+1); stepsEl.children[idx].scrollIntoView({block:'nearest',behavior:'smooth'});} else stop(); }
+function stop(){ clearInterval(timer); timer=null; document.getElementById('play').textContent='▶ Play'; }
+document.getElementById('play').onclick=()=>{
+  if(timer){stop();return;}
+  if(idx>=FLOWS[current].length-1) show(-1);
+  next(); document.getElementById('play').textContent='❚❚ Pause';
+  timer=setInterval(()=>{ if(idx>=FLOWS[current].length-1) stop(); else next(); },2200);
+};
+document.getElementById('next').onclick=()=>{stop();next();};
+document.getElementById('reset').onclick=()=>{stop();show(-1);};
+tabs('flowTabs',b=>{current=b.dataset.flow;renderSteps();});
+renderSteps();
+
+/* ---------- checklist ---------- */
+const TASKS=[
+ ['Create a Supabase project','supabase.com → New project. Note the project URL and the anon key (Project Settings → API).'],
+ ['Run supabase/schema.sql','SQL Editor → paste the file → Run. Creates tables, rules, the three buckets and the starting text.'],
+ ['Check the 3 storage buckets exist','Storage → film-thumbnails and people-images marked Public; film-videos marked Private.'],
+ ['Create the owner user','Authentication → Users → Add user (email + password, auto confirm).'],
+ ['Disable public sign-ups','Authentication → Sign In / Providers → turn off "Allow new users to sign up".'],
+ ['Register the owner in admins','Run the insert … select from auth.users statement with the owner\'s email.'],
+ ['Deploy the play-url Edge Function','supabase functions deploy play-url (or paste it into Edge Functions in the dashboard). No secrets to set.'],
+ ['Create .env','Copy .env.example to .env and fill in VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.'],
+ ['Prepare a test film','MP4, under 50 MB, saved as "Web optimized" (HandBrake) so it starts quickly.'],
+ ['Run locally and sign in at /admin','npm install → npm run dev. Add the film, press play, and confirm it streams, has no download option, and the video link in dev tools expires.'],
+ ['Deploy the static site','npm run build → host dist/ (Cloudflare Pages / Netlify). Add the two env variables on the host.'],
+ ['Add the client\'s real content','Logo, poster, people photos, contact details through the dashboard.']
+];
+const KEY='olie-arch-checklist-v3';
+const saved=JSON.parse(localStorage.getItem(KEY)||'[]');
+const ul=document.getElementById('check');
+ul.innerHTML=TASKS.map(([t,d],i)=>`<li><label><input type="checkbox" data-i="${i}" ${saved.includes(i)?'checked':''}><div><b>${t}</b><small>${d}</small></div></label></li>`).join('');
+function progress(){
+  const done=[...ul.querySelectorAll('input:checked')].map(x=>+x.dataset.i);
+  localStorage.setItem(KEY,JSON.stringify(done));
+  document.getElementById('bar').style.width=(done.length/TASKS.length*100)+'%';
+}
+ul.addEventListener('change',progress); progress();
+
+/* ---------- nav highlight ---------- */
+const links=[...document.querySelectorAll('.bar a')];
+const io=new IntersectionObserver(es=>es.forEach(e=>{
+  if(e.isIntersecting) links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id));
+}),{rootMargin:'-40% 0px -55% 0px'});
+document.querySelectorAll('section').forEach(s=>io.observe(s));
+</script>
+</body>
+</html>

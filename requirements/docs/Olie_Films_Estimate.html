@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Olie Films Website | Project Estimate</title>
+<style>
+  :root { --t9:#173f3d; --t7:#2f6f6c; --t5:#5CA6A4; --t3:#8BCFC4; --t1:#e6f4f2; --t0:#f3faf9; --ivory:#FFF8E9; --ink:#17302f; --muted:#5d7270; --line:#d5e6e3; --amber:#e0a030; --green:#2f9e5f; --shadow:0 6px 24px rgba(23,63,61,.10); }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif; color:var(--ink); background:var(--t0); line-height:1.6; font-size:16px; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .wrap { width:min(1080px,92vw); margin:0 auto; }
+  .hero { position:relative; overflow:hidden; color:var(--ivory); padding:70px 0 96px; background:radial-gradient(ellipse 60% 90% at 70% 40%,#8BCFC4 0%,#65B1AC 45%,#5CA6A4 70%,#527F8A 100%); }
+  .hero svg { position:absolute; left:0; top:0; height:100%; width:44%; }
+  .hero svg path { fill:none; stroke:var(--ivory); stroke-width:2.4; stroke-linecap:round; opacity:.85; vector-effect:non-scaling-stroke; }
+  .hero .wrap { position:relative; display:flex; justify-content:flex-end; }
+  .hero-copy { width:min(600px,100%); }
+  .eyebrow { display:inline-block; letter-spacing:.3em; font-size:12px; font-weight:700; text-transform:uppercase; background:rgba(255,248,233,.18); padding:7px 14px; border-radius:999px; }
+  h1 { margin:16px 0 8px; font-weight:600; font-size:clamp(36px,5vw,60px); line-height:1.05; letter-spacing:-.03em; }
+  h1 em { font-family:"Brush Script MT","Segoe Script",cursive; font-style:normal; font-weight:400; font-size:1.25em; }
+  .lead { font-size:18px; margin:0 0 20px; max-width:540px; }
+  .meta { display:flex; gap:10px; flex-wrap:wrap; font-size:13px; } .meta span { background:rgba(23,63,61,.22); padding:6px 12px; border-radius:999px; }
+  .totals { margin-top:-58px; position:relative; }
+  .totals .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+  .tcard { background:#fff; border:1px solid var(--line); border-radius:16px; padding:22px; box-shadow:var(--shadow); }
+  .tcard small { color:var(--muted); font-size:13px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+  .tcard b { display:block; font-size:32px; color:var(--t7); letter-spacing:-.02em; line-height:1.2; }
+  .tcard span { color:var(--muted); font-size:14px; }
+  .tcard.dark { background:linear-gradient(160deg,#2f6f6c,#173f3d); border:none; } .tcard.dark small,.tcard.dark span { color:#bfe3de; } .tcard.dark b { color:#fff; }
+  section { padding:54px 0 4px; }
+  .label { font-size:12px; font-weight:800; letter-spacing:.22em; text-transform:uppercase; color:var(--t5); }
+  h2 { font-size:clamp(25px,3vw,34px); letter-spacing:-.02em; margin:8px 0 8px; color:var(--t9); line-height:1.15; }
+  h3 { font-size:19px; margin:30px 0 10px; color:var(--t9); }
+  .sub { color:var(--muted); max-width:740px; margin:0 0 20px; font-size:17px; }
+  .box { background:#fff; border:1px solid var(--line); border-radius:16px; box-shadow:var(--shadow); overflow:hidden; margin:12px 0; break-inside:avoid; }
+  table { border-collapse:collapse; width:100%; font-size:14.5px; }
+  th { text-align:left; background:var(--t1); color:var(--t9); font-size:12.5px; text-transform:uppercase; letter-spacing:.07em; padding:12px 14px; }
+  td { padding:13px 14px; border-top:1px solid var(--line); vertical-align:top; }
+  td.n { width:38px; font-weight:800; color:var(--t5); }
+  td.p { text-align:right; white-space:nowrap; font-weight:700; color:var(--t7); }
+  td small { display:block; color:var(--muted); font-size:13px; margin-top:2px; }
+  tr.sum td { background:var(--t0); font-weight:800; color:var(--t9); font-size:15.5px; }
+  tr.grand td { background:var(--t9); color:#fff; font-size:17px; border-top:none; } tr.grand td.p { color:#fff; }
+  th.r { text-align:right; }
+  .split { display:flex; height:30px; border-radius:15px; overflow:hidden; margin:14px 0 10px; box-shadow:inset 0 0 0 1px var(--line); }
+  .split div { display:grid; place-items:center; font-size:11px; font-weight:800; color:#fff; }
+  .legend { display:flex; flex-wrap:wrap; gap:8px 18px; font-size:13px; color:var(--muted); }
+  .legend i { display:inline-block; width:11px; height:11px; border-radius:3px; margin-right:6px; vertical-align:-1px; }
+  .cards { display:grid; gap:16px; grid-template-columns:repeat(3,1fr); }
+  .card { background:#fff; border:1px solid var(--line); border-radius:16px; padding:20px; box-shadow:var(--shadow); break-inside:avoid; }
+  .card .ico { width:42px; height:42px; display:grid; place-items:center; font-size:21px; background:var(--t1); border-radius:12px; }
+  .card h4 { margin:10px 0 4px; font-size:16.5px; color:var(--t9); } .card p { margin:0; font-size:14.5px; color:var(--muted); }
+  .note { display:flex; gap:14px; padding:15px 19px; border-radius:14px; margin:16px 0; background:#fff7e6; border:1px solid #f1d9a2; break-inside:avoid; }
+  .note.info { background:var(--t1); border-color:#bfe0dc; } .note .e { font-size:21px; }
+  ul.tick { list-style:none; padding:0; margin:8px 0; display:grid; gap:9px; grid-template-columns:repeat(2,1fr); }
+  ul.tick li { background:#fff; border:1px solid var(--line); border-radius:12px; padding:11px 14px 11px 44px; position:relative; font-size:15px; break-inside:avoid; }
+  ul.tick li::before { content:"✓"; position:absolute; left:13px; top:11px; width:22px; height:22px; border-radius:50%; background:var(--green); color:#fff; display:grid; place-items:center; font-size:13px; font-weight:800; }
+  ul.tick.x li::before { content:"✕"; background:#c9d6d4; color:#5d7270; }
+  .steps { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-top:22px; }
+  .step { background:#fff; border:1px solid var(--line); border-radius:16px; padding:22px 18px 18px; position:relative; box-shadow:var(--shadow); break-inside:avoid; }
+  .step b.num { position:absolute; top:-15px; left:16px; width:32px; height:32px; border-radius:50%; background:var(--t7); color:#fff; display:grid; place-items:center; font-size:14px; }
+  .step h4 { margin:4px 0 4px; font-size:15.5px; } .step p { margin:0; font-size:14px; color:var(--muted); }
+  .badge { display:inline-block; font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; padding:3px 10px; border-radius:999px; background:#dff4e7; color:#1f7a47; }
+  .cta { margin-top:50px; background:linear-gradient(135deg,#8BCFC4,#527F8A); color:var(--ivory); border-radius:22px; padding:38px; break-inside:avoid; }
+  .cta h2 { color:var(--ivory); margin-top:0; } .cta ol { margin:10px 0 0 20px; padding:0; font-size:17px; }
+  footer { text-align:center; color:var(--muted); font-size:13px; padding:36px 0 44px; }
+  code { font-family:Consolas,monospace; background:var(--t1); padding:1px 6px; border-radius:6px; font-size:.9em; }
+  @media (max-width:860px) { .cards,.steps,.totals .grid { grid-template-columns:1fr; } ul.tick { grid-template-columns:1fr; } .hero .wrap { justify-content:flex-start; } .hero svg { opacity:.5; width:70%; } th.hide,td.hide { display:none; } }
+  @media print {
+    @page { size:A4; margin:12mm; }
+    body { font-size:13px; background:#fff; } .wrap { width:100%; } section { padding-top:28px; } .hero { padding:46px 0 74px; }
+    .card,.tcard,.step,.box { box-shadow:none; } .cards { grid-template-columns:repeat(3,1fr); } .steps { grid-template-columns:repeat(2,1fr); gap:22px 16px; }
+    .totals .grid { grid-template-columns:repeat(3,1fr); } .brk { break-before:page; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <svg viewBox="0 0 560 900" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M-35 95 C8 112 22 185 88 232 C160 284 258 307 326 397 C395 489 405 611 431 755 C444 824 463 879 505 930"/>
+    <path d="M-42 278 C4 296 18 364 78 407 C148 457 238 479 298 558 C357 638 365 756 389 846 C404 900 421 932 455 963"/>
+    <path d="M-50 443 C-3 462 10 523 67 562 C132 607 214 632 270 706 C321 776 329 866 354 930 C366 962 383 985 409 1008"/>
+    <path d="M-58 588 C-12 605 0 657 54 694 C112 734 190 758 240 821 C281 872 292 930 319 973 C337 1000 352 1018 374 1035"/>
+  </svg>
+  <div class="wrap"><div class="hero-copy">
+    <span class="eyebrow">Project Estimate</span>
+    <h1><em>Olie</em> Films<br/>Website</h1>
+    <p class="lead">A clear breakdown of what we will build, how long it takes, and what each part costs.</p>
+    <div class="meta"><span>22 December 2026</span><span>Valid for 15 days</span><span>Prepared by Archana, Developer</span></div>
+  </div></div>
+</div>
+
+<div class="wrap totals"><div class="grid">
+  <div class="tcard"><small>Core package</small><b>₹28,000</b><span>Everything needed to go live</span></div>
+  <div class="tcard"><small>Optional add-ons</small><b>₹7,000</b><span>Recommended extras, pick any</span></div>
+  <div class="tcard dark"><small>Complete package</small><b>₹35,000</b><span>Core and all add-ons</span></div>
+</div></div>
+
+<section>
+  <div class="wrap">
+    <span class="label">1 &middot; The project</span>
+    <h2>What we are building</h2>
+    <p class="sub">A beautiful, fast website for Olie Films that works on phones and computers. Visitors see the films with no login. The owner has one private page, protected by a password, to add new films herself at any time.</p>
+    <div class="cards">
+      <div class="card"><div class="ico">🌐</div><h4>Public website</h4><p>Home, People, Films and Contact pages, using the design you provided.</p></div>
+      <div class="card"><div class="ico">🔐</div><h4>Private owner page</h4><p>Only the owner can add, edit or delete films. Visitors cannot see or reach it.</p></div>
+      <div class="card"><div class="ico">🚀</div><h4>Live on your domain</h4><p>We set it up on your domain with a secure padlock (HTTPS), ready for Google.</p></div>
+    </div>
+    <h3>How the owner adds a film</h3>
+    <div class="steps">
+      <div class="step"><b class="num">1</b><h4>Open private page</h4><p>Type the owner password.</p></div>
+      <div class="step"><b class="num">2</b><h4>Click “Add film”</h4><p>A simple form opens.</p></div>
+      <div class="step"><b class="num">3</b><h4>Fill the details</h4><p>Name, description, image, optional YouTube link.</p></div>
+      <div class="step"><b class="num">4</b><h4>Click “Save”</h4><p>The film is live for everyone.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="brk">
+  <div class="wrap">
+    <span class="label">2 &middot; Price breakdown</span>
+    <h2>Core package: ₹28,000</h2>
+    <p class="sub">Each line shows what you get, in simple words. About 10 working days of effort in total.</p>
+
+    <div class="box"><table>
+      <tr><th>#</th><th>Work item and what it means</th><th class="hide">Effort</th><th class="r">Price</th></tr>
+      <tr><td class="n">1</td><td><b>Planning and project setup</b><small>We organise the project properly, create the free online accounts needed (database, hosting), and prepare the working environment.</small></td><td class="hide">0.5 day</td><td class="p">₹1,400</td></tr>
+      <tr><td class="n">2</td><td><b>UI design</b><small>Your supplied design covers the public pages. We still design the <b>phone and tablet layouts</b> and the <b>owner page screens</b> (add film, edit film, film list), which do not exist yet, so everything looks consistent.</small></td><td class="hide">1 day</td><td class="p">₹2,800</td></tr>
+      <tr><td class="n">3</td><td><b>UI development and responsive design</b><small>We turn the design into a real website with React: Home, People, Films and Contact. It adjusts automatically to phones, tablets and computers, and is tested on common screen sizes.</small></td><td class="hide">2.5 days</td><td class="p">₹7,000</td></tr>
+      <tr><td class="n">4</td><td><b>Database design</b><small>We design where the films are stored and set up the database and image storage, including access rules so only the website can change data.</small></td><td class="hide">1 day</td><td class="p">₹2,800</td></tr>
+      <tr><td class="n">5</td><td><b>Backend (the website's engine)</b><small>The Node.js service that lists films for visitors, saves new films, checks input, and compresses uploaded images so the site loads fast.</small></td><td class="hide">1.5 days</td><td class="p">₹4,200</td></tr>
+      <tr><td class="n">6</td><td><b>Owner page and password protection</b><small>The private page, the password check, and the add / edit / delete film screens. This is what lets the owner work without calling a developer.</small></td><td class="hide">1.5 days</td><td class="p">₹4,200</td></tr>
+      <tr><td class="n">7</td><td><b>Testing and security checks</b><small>Checking every page on phones and browsers, trying wrong passwords and bad uploads, and fixing issues before you see it.</small></td><td class="hide">1 day</td><td class="p">₹2,800</td></tr>
+      <tr><td class="n">8</td><td><b>Deployment (going live)</b><small>Putting the website online, connecting your domain, turning on HTTPS, and setting up a free monitor that keeps the free services awake.</small></td><td class="hide">0.75 day</td><td class="p">₹2,100</td></tr>
+      <tr><td class="n">9</td><td><b>Handover and support</b><small>A short written guide for the owner, plus 2 weeks of free fixes after going live.</small></td><td class="hide">0.25 day</td><td class="p">₹700</td></tr>
+      <tr class="sum"><td></td><td>Core package total</td><td class="hide">10 days</td><td class="p">₹28,000</td></tr>
+    </table></div>
+
+    <h3>Where the money goes</h3>
+    <div class="split">
+      <div style="width:5%;background:#8BCFC4"></div>
+      <div style="width:10%;background:#5CA6A4">10%</div>
+      <div style="width:25%;background:#2f6f6c">UI build 25%</div>
+      <div style="width:10%;background:#527F8A">10%</div>
+      <div style="width:15%;background:#3b8b86">Backend 15%</div>
+      <div style="width:15%;background:#173f3d">Owner page 15%</div>
+      <div style="width:10%;background:#7fb8b5">10%</div>
+      <div style="width:7.5%;background:#a7d8d1"></div>
+      <div style="width:2.5%;background:#cfe9e5"></div>
+    </div>
+    <div class="legend">
+      <span><i style="background:#8BCFC4"></i>Setup 5%</span><span><i style="background:#5CA6A4"></i>UI design 10%</span><span><i style="background:#2f6f6c"></i>UI development and responsive 25%</span><span><i style="background:#527F8A"></i>Database 10%</span><span><i style="background:#3b8b86"></i>Backend 15%</span><span><i style="background:#173f3d"></i>Owner page 15%</span><span><i style="background:#7fb8b5"></i>Testing 10%</span><span><i style="background:#a7d8d1"></i>Deployment 7.5%</span><span><i style="background:#cfe9e5"></i>Handover 2.5%</span>
+    </div>
+
+    <h2 style="margin-top:44px">Optional add-ons: ₹7,000</h2>
+    <p class="sub">Not needed to go live, but each one makes the website better or the owner's life easier. Choose any of them.</p>
+    <div class="box"><table>
+      <tr><th>#</th><th>Add-on and what it means</th><th class="r">Price</th></tr>
+      <tr><td class="n">A</td><td><b>Email code login (instead of a password)</b><small>The owner receives a 6-digit code on her email each time. No password to forget, and much safer if a password is ever shared.</small></td><td class="p">₹2,000</td></tr>
+      <tr><td class="n">B</td><td><b>Owner-managed People page</b><small>The owner can add and edit team profiles herself, just like films. Without this, the People page is fixed text.</small></td><td class="p">₹2,000</td></tr>
+      <tr><td class="n">C</td><td><b>Contact form</b><small>Visitors send a message from the website and it arrives in the owner's email. Without this, Contact only shows the email address.</small></td><td class="p">₹1,500</td></tr>
+      <tr><td class="n">D</td><td><b>Google setup (SEO)</b><small>Page titles, descriptions, sitemap and registration with Google Search Console, so Google finds the site faster and shows it properly when shared.</small></td><td class="p">₹1,500</td></tr>
+      <tr class="sum"><td></td><td>Add-ons total</td><td class="p">₹7,000</td></tr>
+      <tr class="grand"><td></td><td>Complete package (core + all add-ons)</td><td class="p">₹35,000</td></tr>
+    </table></div>
+  </div>
+</section>
+
+<section class="brk">
+  <div class="wrap">
+    <span class="label">3 &middot; The technology</span>
+    <h2>What we use, in simple words</h2>
+    <p class="sub">You don't need to understand these to use the website. This list shows the tools are modern, popular and easy for any developer to take over later.</p>
+    <div class="box"><table>
+      <tr><th>Part</th><th>Tool</th><th>What it does</th></tr>
+      <tr><td><b>Website screens</b></td><td>React + Vite</td><td>Builds the pages visitors see. Fast and works on all devices.</td></tr>
+      <tr><td><b>Website engine</b></td><td>Node.js + Express</td><td>Sends films to the website and saves what the owner adds.</td></tr>
+      <tr><td><b>Database</b></td><td>Supabase (PostgreSQL)</td><td>Stores film names, descriptions and links safely online.</td></tr>
+      <tr><td><b>Image storage</b></td><td>Supabase Storage</td><td>Stores film images and serves them quickly.</td></tr>
+      <tr><td><b>Project structure</b></td><td>Single repository (monorepo)</td><td>Website and engine live together, so they are easy to maintain and update.</td></tr>
+      <tr><td><b>Hosting</b></td><td>Free hosting services</td><td>Keeps the website online at no monthly cost to start.</td></tr>
+      <tr><td><b>Security</b></td><td>HTTPS, password protection, input checks</td><td>Protects the owner page and blocks bad uploads and spam.</td></tr>
+    </table></div>
+
+    <h3>Yearly running cost</h3>
+    <div class="cards">
+      <div class="card"><div class="ico">🌍</div><h4>Domain</h4><p>Already bought. Renewed by the client each year at the registrar.</p></div>
+      <div class="card"><div class="ico">🗄️</div><h4>Database, images and hosting</h4><p>Free plans to start. No monthly bill.</p></div>
+      <div class="card"><div class="ico">📈</div><h4>If the site grows</h4><p>You can move to paid plans later, from about ₹500–700 per month. Optional.</p></div>
+    </div>
+    <div class="note"><span class="e">⚠️</span><div><b>Please note:</b> free services have no uptime guarantee and their limits can change. The website may load more slowly if the free services are busy. This is normal for free plans, and upgrading is optional.</div></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <span class="label">4 &middot; Terms</span>
+    <h2>Timeline, payment and scope</h2>
+    <h3>Timeline</h3>
+    <div class="box"><table>
+      <tr><th>Stage</th><th>What happens</th><th>When</th></tr>
+      <tr><td><b>Kick-off</b></td><td>You confirm the package and share content, logo and domain access.</td><td>Day 0</td></tr>
+      <tr><td><b>Preview</b></td><td>You see the working website and owner page on a preview link.</td><td>End of week 2</td></tr>
+      <tr><td><b>Go live</b></td><td>After your feedback, we publish on your domain.</td><td>Around week 3</td></tr>
+      <tr><td><b>Support</b></td><td>Free fixes for 2 weeks after going live.</td><td>Weeks 3 to 5</td></tr>
+    </table></div>
+    <p class="sub" style="font-size:14px">The timeline depends on receiving content, domain access and feedback on time.</p>
+
+    <h3>Proposed payment schedule</h3>
+    <div class="box"><table>
+      <tr><th>Milestone</th><th class="r">Share</th></tr>
+      <tr><td>Advance, to start the work</td><td class="p">40%</td></tr>
+      <tr><td>When the preview is ready</td><td class="p">30%</td></tr>
+      <tr><td>When the website goes live</td><td class="p">30%</td></tr>
+    </table></div>
+
+    <h3>What we need from you</h3>
+    <ul class="tick">
+      <li>Exact domain name and access to its settings (GoDaddy).</li>
+      <li>Final logo, text, and details and images of the existing films.</li>
+      <li>The email address for the contact page.</li>
+      <li>One person to give feedback and approvals.</li>
+    </ul>
+
+    <h3>Not included</h3>
+    <ul class="tick x">
+      <li>New logo, photography, writing or translation.</li>
+      <li>Uploading or hosting video files (YouTube links are supported).</li>
+      <li>Several owners, user accounts or payments.</li>
+      <li>Guaranteed Google ranking or paid advertising.</li>
+      <li>Domain renewal and any paid hosting plans.</li>
+      <li>Large changes after approval, quoted separately.</li>
+    </ul>
+    <div class="note info"><span class="e">ℹ️</span><div>Taxes, if applicable, are extra. Two rounds of small changes (text, colours, spacing) are included before going live.</div></div>
+
+    <div class="cta">
+      <h2>Next steps</h2>
+      <ol>
+        <li>Review the estimate and choose the core package, with any add-ons you want.</li>
+        <li>Confirm the owner access method: password (included) or email code (add-on A).</li>
+        <li>Pay the advance and share the content and domain access.</li>
+        <li>We start building, and you will see a working preview before anything goes live.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<footer>Olie Films Website &middot; Project Estimate &middot; 22 December 2026</footer>
+</body>
+</html>
