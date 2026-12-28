@@ -30,4 +30,6 @@ See [docs/supabase-setup.md](docs/supabase-setup.md) for the step-by-step guide.
 
 ## Deploy
 
-`npm run build` creates `dist/`. Host it on any static host (Cloudflare Pages, Netlify, Vercel). Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` as environment variables on the host. `public/_redirects` makes `/admin` work on Netlify and Cloudflare Pages.
+`npm run build` creates `dist/`. The project is set up for **Cloudflare** (free): [wrangler.jsonc](wrangler.jsonc) tells Cloudflare to serve `dist/` and fall back to the app for any other path, so `/admin` works on refresh. In Cloudflare use build command `npm run build` and deploy command `npx wrangler deploy`, and add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` as **build** variables (Vite bakes them in at build time).
+
+On another static host (Netlify, Render and so on) use publish directory `dist` and add a rewrite from `/*` to `/index.html`, since `wrangler.jsonc` only applies to Cloudflare.

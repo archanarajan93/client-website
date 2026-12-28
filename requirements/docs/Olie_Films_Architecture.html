@@ -486,8 +486,8 @@ where email = 'owner@example.com';</pre>
     <div class="group">Project files</div>
     <details><summary><span class="path">supabase/schema.sql</span><span class="what">Run once in the SQL Editor</span></summary>
       <div class="body"><ul><li>Tables, <code>is_admin()</code>, RLS policies, the three buckets (video bucket private) with size and type limits, storage policies, and the starting site text.</li></ul></div></details>
-    <details><summary><span class="path">.env.example · public/_redirects · vite.config.js</span><span class="what">Config</span></summary>
-      <div class="body"><ul><li><b>.env.example</b> – the two public keys to copy into <code>.env</code></li><li><b>_redirects</b> – makes <code>/admin</code> work on Netlify / Cloudflare Pages</li><li><b>vite.config.js</b> – React plugin</li></ul></div></details>
+    <details><summary><span class="path">.env.example · wrangler.jsonc · vite.config.js</span><span class="what">Config</span></summary>
+      <div class="body"><ul><li><b>.env.example</b> – the two public keys to copy into <code>.env</code></li><li><b>wrangler.jsonc</b> – tells Cloudflare to serve <code>dist/</code> and fall back to the app so <code>/admin</code> works on refresh</li><li><b>vite.config.js</b> – React plugin</li></ul></div></details>
   </div>
 </div></section>
 
