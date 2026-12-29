@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { getPlayUrl } from '../lib/playback';
 
-export default function FilmPlayer({ filmId, hasVideo, poster, title }) {
+export default function FilmPlayer({ filmId, hasVideo, title }) {
   const [state, setState] = useState({ status: 'idle', url: null, message: '' });
   const videoRef = useRef(null);
   const resumeAt = useRef(0);
@@ -37,7 +37,6 @@ export default function FilmPlayer({ filmId, hasVideo, poster, title }) {
         <video
           ref={videoRef}
           src={state.url}
-          poster={poster || undefined}
           controls
           autoPlay
           playsInline
@@ -55,7 +54,6 @@ export default function FilmPlayer({ filmId, hasVideo, poster, title }) {
 
   return (
     <div className="player">
-      {poster && <img className="player-poster" src={poster} alt="" />}
       <button className="play-btn" onClick={start} disabled={state.status === 'loading'} aria-label={`Play ${title}`}>
         {state.status === 'loading' ? <span className="spinner" /> : <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>}
       </button>

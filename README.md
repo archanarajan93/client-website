@@ -13,7 +13,7 @@ React + Vite single-page site backed entirely by Supabase (database, file storag
 
 ## Setup
 
-See [docs/supabase-setup.md](docs/supabase-setup.md) for the step-by-step guide. In short:
+See [docs/client-setup-guide.md](docs/client-setup-guide.md) for the complete step-by-step guide (accounts, Supabase, film preparation, hosting, handover and troubleshooting). In short:
 
 1. Create a Supabase project and copy the project URL and **anon** key.
 2. Run [supabase/schema.sql](supabase/schema.sql) in the SQL Editor.

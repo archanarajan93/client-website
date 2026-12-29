@@ -56,27 +56,36 @@ function People({ people }) {
   );
 }
 
+function ArrowIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 20V5M5.5 11.5 12 5l6.5 6.5" />
+    </svg>
+  );
+}
+
 function Films({ films }) {
   const [index, setIndex] = useState(0);
   if (!films.length) return <p className="muted">Films coming soon.</p>;
 
   const film = films[Math.min(index, films.length - 1)];
   const poster = publicUrl(BUCKETS.thumbnail, film.thumbnail_path);
+  const many = films.length > 1;
   const step = (d) => setIndex((i) => (i + d + films.length) % films.length);
 
   return (
     <div>
       <div className="films">
-        <div className="poster-col">
-          {films.length > 1 && (
-            <button className="arrow" onClick={() => step(-1)} aria-label="Previous film">↑</button>
-          )}
-          {poster ? <img className="poster" src={poster} alt={film.title} /> : <div className="poster poster-empty" />}
-          {films.length > 1 && (
-            <button className="arrow" onClick={() => step(1)} aria-label="Next film">↓</button>
-          )}
+        {many && (
+          <button className="arrow arrow-prev" onClick={() => step(-1)} aria-label="Previous film"><ArrowIcon /></button>
+        )}
+        <div className="poster-box" style={{ '--poster': poster ? `url("${poster}")` : 'none' }}>
+          {poster && <img src={poster} alt={film.title} />}
         </div>
-        <FilmPlayer key={film.id} filmId={film.id} hasVideo={Boolean(film.video_path)} poster={poster} title={film.title} />
+        <FilmPlayer key={film.id} filmId={film.id} hasVideo={Boolean(film.video_path)} title={film.title} />
+        {many && (
+          <button className="arrow arrow-next" onClick={() => step(1)} aria-label="Next film"><ArrowIcon /></button>
+        )}
       </div>
       <h3 className="film-title">{film.title}</h3>
       {film.description && <p className="film-desc">{film.description}</p>}
