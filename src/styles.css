@@ -81,7 +81,11 @@ code { font-family: monospace; background: rgba(0, 0, 0, 0.3); padding: 1px 5px;
 .poster-box::before { content: ''; position: absolute; inset: -24px; background: var(--poster) center / cover; filter: blur(22px) brightness(0.45); }
 .poster-box img { position: relative; display: block; width: 100%; height: 100%; object-fit: contain; }
 .player { grid-area: video; display: grid; place-items: center; }
-.player video { width: 100%; height: 100%; background: #000; }
+/* The video is always in the box (so it can go fullscreen from the click) but stays invisible until it is playing or fullscreen. */
+.player video { position: absolute; inset: 0; width: 100%; height: 100%; background: #000; object-fit: contain; opacity: 0; pointer-events: none; }
+.player video.is-live { opacity: 1; pointer-events: auto; }
+/* Soft blurred copy of the thumbnail so the box is never an empty black rectangle before play. */
+.player-bg { position: absolute; inset: -24px; background: var(--poster) center / cover; filter: blur(20px) brightness(0.5); }
 .arrow { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; background: none; border: 0; color: var(--gold); cursor: pointer; }
 .arrow svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .arrow-prev { grid-area: prev; justify-self: start; margin-left: -8px; }

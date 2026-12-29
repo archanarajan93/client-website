@@ -216,10 +216,13 @@ Thumbnails: JPG, PNG or WebP. The dashboard resizes them in the browser and stor
 3. **Films tab → + Add film:** title, optional description, a thumbnail and a video. Save and wait for the progress bar to finish.
 4. **People tab → + Add person:** name, optional role, and a photo.
 5. **Site text tab:** edit the tagline, About text, contact details and so on.
-6. On the home page, press play on the film. Check that:
-   - It starts within a second or two, and dragging the progress bar skips ahead.
+6. On the home page, press the play button on the film. Check that:
+   - Before you press it, the video box shows a soft blurred copy of the thumbnail (never an empty black box).
+   - The film opens in **fullscreen** and starts within a second or two. Dragging the progress bar skips ahead.
+   - To leave fullscreen, press Esc or the player's own fullscreen button (on a phone, use the phone's usual gesture or the player's Done button). The film **keeps playing inline** in its box. There is deliberately no custom Back button, because the player's native controls are the standard way to exit.
    - There is no download button and no "Save video as" on right-click.
    - The thumbnail and the video box are the same size. On a phone-sized window they stack, with ← → arrows below.
+   - On an iPhone, fullscreen uses the phone's own video player, and the film continues inline afterwards. Test this on a real iPhone, because it could not be tested during the demo.
 7. Check privacy: in Supabase **Storage → film-videos** copy the file name and open `https://YOUR_PROJECT_REF.supabase.co/storage/v1/object/public/film-videos/<file-name>`. It must show an error, because the bucket is private.
 
 ## 7. Host the website on Cloudflare

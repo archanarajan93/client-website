@@ -82,7 +82,7 @@ function Films({ films }) {
         <div className="poster-box" style={{ '--poster': poster ? `url("${poster}")` : 'none' }}>
           {poster && <img src={poster} alt={film.title} />}
         </div>
-        <FilmPlayer key={film.id} filmId={film.id} hasVideo={Boolean(film.video_path)} title={film.title} />
+        <FilmPlayer key={film.id} filmId={film.id} hasVideo={Boolean(film.video_path)} title={film.title} poster={poster} />
         {many && (
           <button className="arrow arrow-next" onClick={() => step(1)} aria-label="Next film"><ArrowIcon /></button>
         )}

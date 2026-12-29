@@ -459,7 +459,7 @@ where email = 'owner@example.com';</pre>
         <li><b>Hero</b> – logo, tagline, "Cochin · Bengaluru"</li>
         <li><b>People</b> – round photo + name + role</li>
         <li><b>Films</b> – the thumbnail and the video player are two equal-size boxes side by side, with ↑ ↓ arrows above and below the thumbnail to switch film. On phones they stack, with ← → arrows underneath.</li>
-        <li><b>FilmPlayer</b> – shows a play button. On play it gets an expiring link from <code>getPlayUrl()</code> and only then loads a <code>&lt;video&gt;</code> that streams (no download button, no right-click menu, no picture-in-picture, and the link is never in the page source)</li>
+        <li><b>FilmPlayer</b> – the <code>&lt;video&gt;</code> is always in the box but invisible until it plays. Before play the box shows a blurred thumbnail with a play button. Pressing play makes the <b>video itself</b> go fullscreen straight from the click, then gets an expiring link from <code>getPlayUrl()</code> and streams the film. Exiting uses the player's native controls (fullscreen button, Esc, phone gestures) and leaves the film playing inline. No custom back button, no download button, no right-click menu, no picture-in-picture, and the link is never in the page source.</li>
         <li><b>Contact</b> – headline, mailto / tel links, socials, GST, address</li></ul>
       <h4>Notes</h4><ul><li>Top nav uses anchor links with smooth scrolling.</li><li>Empty states ("Films coming soon") appear until the owner adds content.</li></ul></div></details>
 
